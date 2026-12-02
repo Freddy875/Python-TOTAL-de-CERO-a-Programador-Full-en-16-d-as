@@ -1,85 +1,49 @@
-# ==================================================
-# Práctica Manejo de Errores 2 (versión VS Code)
-# Objetivo: implementar un manejador de errores
-# dentro de la función cociente() para controlar
-# los errores TypeError y ZeroDivisionError, y
-# probarla con valores que ingresa el usuario.
-# ==================================================
+# ==========================================================
+# Práctica Manejo de Errores 2
+# Objetivo: Implementar un manejador de errores dentro de la
+# función cociente(). Si hay un error de tipo o una división
+# por cero, se imprime un mensaje; si no, se muestra el
+# resultado de la división.
+# ==========================================================
 
 
-# --------------------------------------------------
+# ----------------------------------------------------------
 # Función cociente
-# Divide num1 entre num2 dentro de un bloque try.
-# - try: intenta hacer la división y la guarda en
-#   la variable resultado.
-# - except TypeError: se ejecuta si alguno de los
-#   argumentos no es un número.
-# - except ZeroDivisionError: se ejecuta si num2
-#   es cero.
-# - else: se ejecuta solo si no hubo error e
-#   imprime el resultado.
-# --------------------------------------------------
+# Recibe dos números y los divide.
+# Maneja los errores con try / except / else.
+# ----------------------------------------------------------
 def cociente(num1, num2):
-    """
-    Imprime el cociente de dos números y maneja los errores de tipo
-    y de división por cero.
-
-    Parámetros:
-        num1: número que se va a dividir (dividendo).
-        num2: número entre el que se divide (divisor).
-
-    Devuelve:
-        None. Solo imprime el resultado o el mensaje de error.
-    """
+    # try: aquí va lo que la función haría habitualmente
     try:
         resultado = num1 / num2
+    # except TypeError: se ejecuta si algún argumento no es un número
     except TypeError:
         print("Los argumentos a ingresar deben ser números")
+    # except ZeroDivisionError: se ejecuta si el segundo número es cero
     except ZeroDivisionError:
         print("El segundo argumento no debe ser cero")
+    # else: se ejecuta solo si no hubo ningún error en el try
     else:
         print(resultado)
 
 
-# --------------------------------------------------
-# Función convertir
-# input() siempre devuelve texto, así que esta
-# función intenta convertirlo a número.
-# - try: convierte el texto a float.
-# - except ValueError: si el texto no es un número
-#   (por ejemplo "abc"), lo devuelve sin cambios
-#   para que cociente() genere el TypeError.
-# --------------------------------------------------
-def convertir(valor):
-    """
-    Convierte un texto a número si es posible.
-
-    Parámetros:
-        valor: texto ingresado por el usuario.
-
-    Devuelve:
-        float si el texto es un número; el texto original si no lo es.
-    """
-    try:
-        return float(valor)
-    except ValueError:
-        return valor
-
-
-# --------------------------------------------------
-# Programa principal
-# Solo se ejecuta al correr este archivo
-# directamente.
-# Variables:
-# - dato1: primer valor que escribe el usuario.
-# - dato2: segundo valor que escribe el usuario.
+# ----------------------------------------------------------
+# Pedir los valores al usuario
+# Se solicitan los dos números y se convierten con float()
+# porque input() devuelve texto. Si son números, se envían a
+# cociente(), que valida que el denominador no sea cero.
 # Resultado esperado:
-#   10 y 2   -> 5.0
-#   10 y abc -> Los argumentos a ingresar deben ser números
-#   10 y 0   -> El segundo argumento no debe ser cero
-# --------------------------------------------------
-if __name__ == "__main__":
-    dato1 = input("Ingresa el primer número: ")
-    dato2 = input("Ingresa el segundo número: ")
-
-    cociente(convertir(dato1), convertir(dato2))
+#   10 y 2 -> 5.0
+#   10 y 0 -> El segundo argumento no debe ser cero
+#   10 y a -> Los argumentos a ingresar deben ser números
+# ----------------------------------------------------------
+# try: intenta convertir a número los dos datos del usuario
+try:
+    dato1 = float(input("Ingresa el primer número: "))
+    dato2 = float(input("Ingresa el segundo número: "))
+# except ValueError: se ejecuta si el usuario escribe algo que no es número
+except ValueError:
+    print("Los argumentos a ingresar deben ser números")
+# else: se ejecuta solo si los dos datos son números
+else:
+    cociente(dato1, dato2)
