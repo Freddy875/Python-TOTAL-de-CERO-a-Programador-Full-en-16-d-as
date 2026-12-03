@@ -10,27 +10,33 @@ import numeros
 
 # --------------------------------------------------
 # Función: elegir_area
-# Muestra las áreas, pide al cliente que elija una y
-# entrega el turno con la función decorada del
-# módulo numeros. Si la opción no existe, la vuelve
-# a pedir
+# Muestra las áreas y pide al cliente el número de
+# la que desea. try/except atrapa el ValueError que
+# lanza int() si escribe letras o deja vacío; si el
+# número no es 1, 2 o 3 también se vuelve a pedir.
+# Con un número válido se entrega el turno con la
+# función decorada del módulo numeros
 # --------------------------------------------------
 def elegir_area():
     print("\n¿A qué área desea dirigirse?")
-    print("[P] Perfumería")
-    print("[F] Farmacia")
-    print("[C] Cosmética")
+    print("[1] Perfumería")
+    print("[2] Farmacia")
+    print("[3] Cosmética")
 
-    area = input("Elija una opción: ").upper()
+    # Se repite hasta que el cliente elija una opción válida
+    while True:
+        try:
+            area = int(input("Elija una opción (1, 2 o 3): "))
+        except ValueError:
+            print("Debe escribir un número")
+        else:
+            if area in [1, 2, 3]:
+                break
+            print("Esa opción no existe")
 
-    # Se repite mientras la opción no sea válida
-    while area not in ["P", "F", "C"]:
-        print("Opción no válida")
-        area = input("Elija una opción (P, F o C): ").upper()
-
-    if area == "P":
+    if area == 1:
         numeros.turno_perfumeria()
-    elif area == "F":
+    elif area == 2:
         numeros.turno_farmacia()
     else:
         numeros.turno_cosmetica()
@@ -39,17 +45,19 @@ def elegir_area():
 # --------------------------------------------------
 # Función: otro_turno
 # Pregunta si se quiere sacar otro turno (simula que
-# llega un nuevo cliente). Devuelve True si la
-# respuesta es S y False si es N
+# llega un nuevo cliente). strip() quita espacios y
+# lower() pasa a minúsculas, así se acepta Sí, SI,
+# si, sí, s, No, NO, no o n. Devuelve True si la
+# respuesta es sí y False si es no
 # --------------------------------------------------
 def otro_turno():
-    respuesta = input("\n¿Desea sacar otro turno? (S/N): ").upper()
+    respuesta = input("\n¿Desea sacar otro turno? (sí/no): ").strip().lower()
 
-    # Se repite mientras la respuesta no sea S ni N
-    while respuesta not in ["S", "N"]:
-        respuesta = input("Responda S o N: ").upper()
+    # Se repite mientras la respuesta no sea ni sí ni no
+    while respuesta not in ["sí", "si", "s", "no", "n"]:
+        respuesta = input("Responda sí o no: ").strip().lower()
 
-    return respuesta == "S"
+    return respuesta in ["sí", "si", "s"]
 
 
 # --------------------------------------------------
@@ -57,7 +65,7 @@ def otro_turno():
 # Da el primer turno y sigue dando turnos mientras
 # otro_turno() devuelva True
 # Resultado esperado (ejemplo):
-# Elija una opción: c
+# Elija una opción (1, 2 o 3): 3
 # Su turno es:
 # C-1
 # Aguarde y será atendido
