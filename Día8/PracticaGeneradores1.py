@@ -1,59 +1,58 @@
 # ==================================================
-# Práctica Generadores 1
-# Objetivo: Crear un generador que devuelva una
-# secuencia infinita de números consecutivos,
-# iniciando desde el 1, cada vez que se llame
-# con next()
+# Práctica: Generador de folios de tickets
+# Objetivo: Simular la caja de una tienda que asigna
+# un folio consecutivo e infinito a cada venta,
+# iniciando desde el 1
 # ==================================================
 
 
 # --------------------------------------------------
-# Función generadora infinita
-# n: número actual de la secuencia, inicia en 1.
+# Función generadora de folios
+# folio: número actual del ticket, inicia en 1.
 # El ciclo while True nunca termina: en cada vuelta,
-# yield entrega el valor de n, pausa la función y,
-# al volver a llamarla con next(), continúa desde
-# ahí sumando 1 a n
+# yield entrega el folio con formato, pausa la
+# función y, al llamarla otra vez con next(),
+# continúa desde ahí sumando 1 al folio
 # --------------------------------------------------
-def generador_infinito():
+def generador_folios():
     """
-    Genera números consecutivos de forma infinita.
+    Genera folios de ticket consecutivos de forma infinita.
 
     Parámetros:
         Ninguno
 
     Devuelve:
-        int: el siguiente número de la secuencia
-        (1, 2, 3, ...) cada vez que se llama next()
+        str: el siguiente folio con formato
+        (TICKET-0001, TICKET-0002, ...) cada vez que
+        se llama next()
     """
-    n = 1
+    folio = 1
     while True:
-        yield n
-        n += 1
+        # :04d rellena con ceros hasta 4 dígitos
+        yield f"TICKET-{folio:04d}"
+        folio += 1
 
 
 # --------------------------------------------------
 # Crear el generador
-# generador: objeto generador; todavía no produce
-# ningún número hasta que se le pide con next()
+# caja: objeto generador; todavía no produce ningún
+# folio hasta que se le pide con next()
 # --------------------------------------------------
-generador = generador_infinito()
+caja = generador_folios()
 
 
 # --------------------------------------------------
-# Mostrar una salida restringida
-# cantidad: cuántos números quiere ver el usuario.
+# Registrar las ventas del día (salida restringida)
+# ventas: cuántas ventas se hicieron en el día.
 # Como el generador es infinito, el ciclo for con
-# range() limita cuántas veces se llama next(); en
-# cada vuelta se imprime el siguiente número
-# Resultado esperado (si cantidad = 5):
-# 1
-# 2
-# 3
-# 4
-# 5
+# range() limita cuántos folios se piden; en cada
+# vuelta se imprime el folio de la venta
+# Resultado esperado (si ventas = 3):
+# Venta registrada con folio TICKET-0001
+# Venta registrada con folio TICKET-0002
+# Venta registrada con folio TICKET-0003
 # --------------------------------------------------
-cantidad = int(input("¿Cuántos números quieres ver? "))
+ventas = int(input("¿Cuántas ventas se hicieron hoy? "))
 
-for repeticion in range(cantidad):
-    print(next(generador))
+for venta in range(ventas):
+    print(f"Venta registrada con folio {next(caja)}")
