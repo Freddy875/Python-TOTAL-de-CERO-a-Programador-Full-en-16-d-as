@@ -1,58 +1,56 @@
 # ==================================================
 # Práctica Módulo Collections 1 (caso real)
-# Objetivo: contar los votos de una encuesta de
-# comida con Counter y mostrar los resultados
+# Objetivo: registrar los votos de cada comida con
+# Counter y mostrarlas de mayor a menor
 # ==================================================
 
 # --------------------------------------------------
 # Importación de módulos
-# Counter: clase del módulo collections que cuenta
-# cuántas veces aparece cada elemento de un iterable
+# Counter: clase del módulo collections que guarda
+# cuántas veces aparece cada elemento y permite
+# ordenarlos de mayor a menor
 # --------------------------------------------------
 from collections import Counter
 
 # --------------------------------------------------
 # Captura de votos
-# texto_votos: votos que escribe el usuario,
-# separados por comas
-# votos: lista con cada voto sin espacios y en
-# minúsculas, para que "Tacos" y "tacos" cuenten
-# igual. Se recorre cada voto del texto separado
-# con split(",")
+# comidas: lista de opciones de la votación
+# contador: objeto Counter vacío donde cada comida
+# será una clave y sus votos el valor
+# El ciclo for recorre cada comida de la lista y
+# pide al usuario cuántos votos recibió
 # --------------------------------------------------
-texto_votos = input("Escribe los votos separados por comas (ej. tacos, pizza, sushi): ")
-votos = [voto.strip().lower() for voto in texto_votos.split(",")]
+comidas = ["pizza", "tacos", "sushi"]
+contador = Counter()
+
+for comida in comidas:
+    contador[comida] = int(input(f"¿Cuántos votaron por {comida}? "))
 
 # --------------------------------------------------
-# Conteo de votos
-# contador: objeto Counter con cada comida como
-# clave y su número de votos como valor
-# total_votos: cantidad total de votos recibidos
+# Total de votos
+# total_votos: suma de los votos de todas las
+# comidas, usando values() del contador
 # --------------------------------------------------
-contador = Counter(votos)
-total_votos = len(votos)
+total_votos = sum(contador.values())
 
 # --------------------------------------------------
 # Resultados de la votación
 # El ciclo for recorre contador.most_common(), que
 # devuelve pares (comida, cantidad) ordenados de
-# más a menos votos, y calcula el porcentaje de
-# cada comida sobre el total
+# más a menos votos
 # ganadora: primer par de most_common(1), la comida
 # con más votos
-# Resultado esperado (con: tacos, pizza, tacos,
-# sushi, tacos, pizza):
+# Resultado esperado (pizza 2, tacos 3, sushi 1):
 # Total de votos: 6
-# tacos: 3 votos (50.0%)
-# pizza: 2 votos (33.3%)
-# sushi: 1 votos (16.7%)
+# tacos: 3 votos
+# pizza: 2 votos
+# sushi: 1 votos
 # La comida ganadora es tacos con 3 votos
 # --------------------------------------------------
 print(f"\nTotal de votos: {total_votos}")
-print("Resultados:")
+print("Resultados de mayor a menor:")
 for comida, cantidad in contador.most_common():
-    porcentaje = round(cantidad / total_votos * 100, 1)
-    print(f"{comida}: {cantidad} votos ({porcentaje}%)")
+    print(f"{comida}: {cantidad} votos")
 
 ganadora = contador.most_common(1)[0]
 print(f"\nLa comida ganadora es {ganadora[0]} con {ganadora[1]} votos")
