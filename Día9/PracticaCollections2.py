@@ -31,6 +31,15 @@ datos_cliente["edad"] = int(input("Edad del cliente: "))
 datos_cliente["ciudad"] = input("Ciudad del cliente: ")
 
 # --------------------------------------------------
+# Datos disponibles
+# datos_disponibles: texto con las claves del
+# diccionario unidas por comas con join(), para
+# indicarle al usuario qué puede consultar
+# --------------------------------------------------
+datos_disponibles = ", ".join(datos_cliente.keys())
+print(f"\nDatos registrados: {datos_disponibles}")
+
+# --------------------------------------------------
 # Consulta de datos
 # consulta: dato que el usuario quiere ver, sin
 # espacios y en minúsculas
@@ -40,11 +49,12 @@ datos_cliente["ciudad"] = input("Ciudad del cliente: ")
 # a preguntar
 # Resultado esperado (Ana, 44, Monterrey; consultas:
 # edad, teléfono, salir):
+# Datos registrados: nombre, edad, ciudad
 # edad: 44
 # teléfono: Valor no hallado
 # Consulta terminada
 # --------------------------------------------------
-consulta = input("\n¿Qué dato quieres consultar? (escribe 'salir' para terminar): ").strip().lower()
+consulta = input("¿Qué dato quieres consultar? (escribe 'salir' para terminar): ").strip().lower()
 
 while consulta != "salir":
     print(f"{consulta}: {datos_cliente[consulta]}")
