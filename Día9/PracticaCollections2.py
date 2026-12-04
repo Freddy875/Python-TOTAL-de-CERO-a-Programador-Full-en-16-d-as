@@ -1,6 +1,6 @@
 # ==================================================
 # Práctica Módulo Collections 2 (caso real)
-# Objetivo: registrar los datos de un cliente con
+# Objetivo: Registrar los datos de un cliente con
 # defaultdict y consultarlos, mostrando un valor por
 # defecto cuando el dato no existe
 # ==================================================
@@ -37,7 +37,6 @@ datos_cliente["ciudad"] = input("Ciudad del cliente: ")
 # indicarle al usuario qué puede consultar
 # --------------------------------------------------
 datos_disponibles = ", ".join(datos_cliente.keys())
-print(f"\nDatos registrados: {datos_disponibles}")
 
 # --------------------------------------------------
 # Consulta de datos
@@ -46,18 +45,17 @@ print(f"\nDatos registrados: {datos_disponibles}")
 # El ciclo while se repite mientras el usuario no
 # escriba "salir"; en cada vuelta muestra el dato
 # pedido o "Valor no hallado" si no existe, y vuelve
-# a preguntar
+# a preguntar mostrando los datos disponibles
 # Resultado esperado (Ana, 44, Monterrey; consultas:
 # edad, teléfono, salir):
-# Datos registrados: nombre, edad, ciudad
 # edad: 44
 # teléfono: Valor no hallado
 # Consulta terminada
 # --------------------------------------------------
-consulta = input("¿Qué dato quieres consultar? (escribe 'salir' para terminar): ").strip().lower()
+consulta = input(f"\n¿Qué dato quieres consultar? ({datos_disponibles}) o 'salir': ").strip().lower()
 
 while consulta != "salir":
     print(f"{consulta}: {datos_cliente[consulta]}")
-    consulta = input("¿Qué dato quieres consultar? (escribe 'salir' para terminar): ").strip().lower()
+    consulta = input(f"\n¿Qué dato quieres consultar? ({datos_disponibles}) o 'salir': ").strip().lower()
 
 print("Consulta terminada")
