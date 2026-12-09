@@ -1,9 +1,10 @@
 # ==================================================
 # Práctica Módulo Math 2
-# Objetivo: Pedir un número al usuario, obtener su
-# raíz cuadrada con math.sqrt() y calcular el área
-# de un círculo usando ese número como radio con la
-# constante math.pi.
+# Objetivo: Pedir un número al usuario, validar que
+# sea 0 o mayor, obtener su raíz cuadrada con
+# math.sqrt() y calcular el área de un círculo
+# usando ese número como radio con la constante
+# math.pi.
 # ==================================================
 
 # --------------------------------------------------
@@ -25,6 +26,17 @@ print("y el área de un círculo usando ese número como radio")
 numero = float(input("Escribe un número mayor o igual a 0: "))
 
 # --------------------------------------------------
+# Validación del número
+# El ciclo while se repite mientras el número sea
+# negativo: muestra un aviso y vuelve a pedir el
+# número. Cuando el usuario escribe 0 o un número
+# mayor, el ciclo termina y el programa continúa.
+# --------------------------------------------------
+while numero < 0:
+    print("El número no puede ser negativo, intenta de nuevo")
+    numero = float(input("Escribe un número mayor o igual a 0: "))
+
+# --------------------------------------------------
 # Cálculo de la raíz cuadrada
 # raiz: guarda la raíz cuadrada del número, que se
 # obtiene con math.sqrt().
@@ -42,8 +54,9 @@ area = math.pi * numero ** 2
 
 # --------------------------------------------------
 # Mostrar los resultados
-# Resultado esperado: si el usuario escribe 4,
-# imprime:
+# Resultado esperado: si el usuario escribe -5 y
+# después 4, imprime:
+# El número no puede ser negativo, intenta de nuevo
 # La raíz cuadrada de 4.0 es: 2.0
 # El área de un círculo con radio 4.0 es: 50.26548245743669
 # --------------------------------------------------
