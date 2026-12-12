@@ -1,21 +1,42 @@
 # ==================================================
-# Día 10 - Primer juego con Pygame
+# Día 10 - Primer juego con Pygame: Fire and Ice
 # Objetivo: Crear la ventana base del juego y
 # mantenerla abierta con un loop que escucha los
 # eventos del usuario.
 # Requerimiento: La ventana debe medir 800 x 600,
-# tener fondo negro y cerrarse solo cuando el
-# usuario presiona la X.
+# llamarse "Fire and Ice", mostrar el logo como
+# icono, tener una imagen de fondo y cerrarse solo
+# cuando el usuario presiona la X.
+# Las imágenes deben estar en la carpeta assets,
+# junto a este script:
+#   assets/Logo.jpeg  -> icono de la ventana
+#   assets/Fondo.jpeg -> imagen de fondo
 # Antes de ejecutarlo hay que instalar pygame:
 #   pip install pygame
 # ==================================================
 
 # --------------------------------------------------
-# Importación del módulo
+# Importación de módulos
+# os     -> construir la ruta a la carpeta assets sin
+#           importar desde dónde se ejecute el script.
 # pygame -> crea la ventana, lee los eventos y
-# dibuja en pantalla.
+#           dibuja en pantalla.
 # --------------------------------------------------
+import os
 import pygame
+
+# --------------------------------------------------
+# Datos fijos
+# carpeta_assets: carpeta assets ubicada junto a este
+# script (Día10). Se usa __file__ para que las
+# imágenes se encuentren aunque el programa se
+# ejecute desde otra carpeta.
+# ANCHO, ALTO: tamaño de la ventana en píxeles.
+# --------------------------------------------------
+carpeta_actual = os.path.dirname(os.path.abspath(__file__))
+carpeta_assets = os.path.join(carpeta_actual, "assets")
+ANCHO = 800
+ALTO = 600
 
 # --------------------------------------------------
 # Inicializar Pygame
@@ -29,11 +50,38 @@ pygame.init()
 # Crear la pantalla
 # pygame.display.set_mode((ancho, alto)) abre la
 # ventana y devuelve la superficie donde se dibuja.
-# - 800 -> ancho en píxeles
-# - 600 -> alto en píxeles
+# - ANCHO -> ancho en píxeles (800)
+# - ALTO  -> alto en píxeles (600)
 # --------------------------------------------------
+pantalla = pygame.display.set_mode((ANCHO, ALTO))
 
-pantalla = pygame.display.set_mode((800, 600))
+# --------------------------------------------------
+# Título e icono de la ventana
+# pygame.display.set_caption(texto) cambia el título
+# que aparece en la barra de la ventana.
+# - "Fire and Ice" -> nombre del juego
+# pygame.image.load(ruta) carga una imagen y la
+# devuelve como superficie.
+# - ruta -> ubicación del archivo Logo.jpeg
+# pygame.display.set_icon(imagen) pone esa imagen
+# como icono de la ventana.
+# - icono -> la superficie con el logo
+# --------------------------------------------------
+pygame.display.set_caption("Fire and Ice")
+icono = pygame.image.load(os.path.join(carpeta_assets, "Logo.jpeg"))
+pygame.display.set_icon(icono)
+
+# --------------------------------------------------
+# Fondo de la pantalla
+# pygame.image.load(ruta) carga la imagen de fondo.
+# - ruta -> ubicación del archivo Fondo.jpeg
+# pygame.transform.scale(imagen, (ancho, alto))
+# ajusta la imagen al tamaño de la ventana.
+# - fondo         -> la imagen original
+# - (ANCHO, ALTO) -> nuevo tamaño: 800 x 600
+# --------------------------------------------------
+fondo = pygame.image.load(os.path.join(carpeta_assets, "Fondo.jpeg"))
+fondo = pygame.transform.scale(fondo, (ANCHO, ALTO))
 
 # --------------------------------------------------
 # Loop de juego
@@ -42,7 +90,9 @@ pantalla = pygame.display.set_mode((800, 600))
 # 1. Revisa todos los eventos (teclas, mouse, X).
 # 2. Si el evento es QUIT (clic en la X), cambia
 #    se_ejecuta a False para salir del loop.
-# 3. Rellena la pantalla con negro (0, 0, 0) en RGB.
+# 3. Dibuja el fondo con pantalla.blit(imagen, pos).
+#    - fondo  -> la imagen a dibujar
+#    - (0, 0) -> esquina superior izquierda
 # 4. Actualiza la ventana para mostrar los cambios.
 # --------------------------------------------------
 se_ejecuta = True
@@ -51,12 +101,13 @@ while se_ejecuta:
     for evento in pygame.event.get():
         if evento.type == pygame.QUIT:
             se_ejecuta = False
-    pantalla.fill((0, 0, 0))  # Rellenar la pantalla con negro
+    pantalla.blit(fondo, (0, 0))
     pygame.display.update()
 
 # --------------------------------------------------
 # Cerrar Pygame
 # Al salir del loop se cierran los módulos de pygame
-# y la ventana.
+# y la ventana. Lleva paréntesis () para que la
+# función realmente se ejecute.
 # --------------------------------------------------
-pygame.quit
+pygame.quit()
