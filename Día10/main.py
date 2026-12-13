@@ -97,14 +97,15 @@ fondo = pygame.transform.scale(fondo, (ANCHO, ALTO))
 #   ancho = ancho_original * ALTO_LARK / alto_original
 # ALTO_LARK = 120 px (una quinta parte de la
 # ventana) deja espacio libre para moverse.
-# Posición inicial: centrado en X y con los pies
-# sobre el camino, 20 px arriba del borde inferior.
+# Posición inicial: esquina inferior izquierda, con
+# un margen de 20 px a la izquierda y abajo para que
+# se vea completo y no quede pegado al borde.
 # --------------------------------------------------
 personaje_lark = pygame.image.load(os.path.join(carpeta_assets, "Lark.png")).convert_alpha()
 ALTO_LARK = 120
 ANCHO_LARK = round(personaje_lark.get_width() * ALTO_LARK / personaje_lark.get_height())
 personaje_lark = pygame.transform.smoothscale(personaje_lark, (ANCHO_LARK, ALTO_LARK))
-personaje_lark_x = (ANCHO - ANCHO_LARK) // 2
+personaje_lark_x = 20
 personaje_lark_y = ALTO - ALTO_LARK - 20
 
 def personaje(x, y):
