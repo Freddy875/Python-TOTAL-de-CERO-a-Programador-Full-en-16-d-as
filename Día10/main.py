@@ -11,6 +11,7 @@
 # junto a este script:
 #   assets/Logo.jpeg  -> icono de la ventana
 #   assets/Fondo.jpeg -> imagen de fondo
+#   assets/Lark.png   -> personaje (fondo transparente)
 # Antes de ejecutarlo hay que instalar pygame:
 #   pip install pygame
 # ==================================================
@@ -83,12 +84,28 @@ pygame.display.set_icon(icono)
 fondo = pygame.image.load(os.path.join(carpeta_assets, "Fondo.jpeg"))
 fondo = pygame.transform.scale(fondo, (ANCHO, ALTO))
 
-# Personaje
-
-personaje_lark = pygame.image.load(os.path.join(carpeta_assets, "Lark.jpeg"))
-personaje_lark = pygame.transform.scale(personaje_lark, (64, 100))
-personaje_lark_x = 368
-personaje_lark_y = 440
+# --------------------------------------------------
+# Personaje: Lark
+# Se usa Lark.png (no Lark.jpeg) porque el formato
+# JPEG no guarda transparencia: su "fondo" es negro.
+# El PNG tiene el fondo transparente y ya viene
+# recortado al tamaño exacto del personaje.
+# .convert_alpha() prepara la imagen respetando la
+# transparencia y hace que se dibuje más rápido.
+# Para no deformarlo se calcula el ancho a partir
+# del alto, conservando la proporción original:
+#   ancho = ancho_original * ALTO_LARK / alto_original
+# ALTO_LARK = 120 px (una quinta parte de la
+# ventana) deja espacio libre para moverse.
+# Posición inicial: centrado en X y con los pies
+# sobre el camino, 20 px arriba del borde inferior.
+# --------------------------------------------------
+personaje_lark = pygame.image.load(os.path.join(carpeta_assets, "Lark.png")).convert_alpha()
+ALTO_LARK = 120
+ANCHO_LARK = round(personaje_lark.get_width() * ALTO_LARK / personaje_lark.get_height())
+personaje_lark = pygame.transform.smoothscale(personaje_lark, (ANCHO_LARK, ALTO_LARK))
+personaje_lark_x = (ANCHO - ANCHO_LARK) // 2
+personaje_lark_y = ALTO - ALTO_LARK - 20
 
 def personaje(x, y):
     pantalla.blit(personaje_lark, (x, y))
