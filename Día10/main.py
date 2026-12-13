@@ -83,6 +83,16 @@ pygame.display.set_icon(icono)
 fondo = pygame.image.load(os.path.join(carpeta_assets, "Fondo.jpeg"))
 fondo = pygame.transform.scale(fondo, (ANCHO, ALTO))
 
+# Personaje
+
+personaje_lark = pygame.image.load(os.path.join(carpeta_assets, "Lark.jpeg"))
+personaje_lark = pygame.transform.scale(personaje_lark, (64, 100))
+personaje_lark_x = 368
+personaje_lark_y = 440
+
+def personaje(x, y):
+    pantalla.blit(personaje_lark, (x, y))
+
 # --------------------------------------------------
 # Loop de juego
 # se_ejecuta: controla si el juego sigue abierto.
@@ -102,6 +112,7 @@ while se_ejecuta:
         if evento.type == pygame.QUIT:
             se_ejecuta = False
     pantalla.blit(fondo, (0, 0))
+    personaje(personaje_lark_x, personaje_lark_y)
     pygame.display.update()
 
 # --------------------------------------------------
