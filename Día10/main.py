@@ -2,18 +2,23 @@
 # DÍA 10 - PRIMER JUEGO CON PYGAME: FANTASTIC FABLES
 # Objetivo: Crear la ventana base del juego, dibujar
 # a Alice y moverla con las flechas del teclado,
-# mientras un enemigo (la zanahoria) aparece en un
-# lugar aleatorio y la persigue. Con Enter o la
-# barra espaciadora, Alice lanza un bullet hacia el
-# enemigo más cercano.
+# mientras varios enemigos (las zanahorias) entran
+# desde los bordes de la pantalla y la persiguen.
+# Con Enter o la barra espaciadora, Alice lanza un
+# bullet hacia la zanahoria más cercana.
 # Requerimiento: La ventana debe medir 800 x 600,
 # llamarse "Fantastic Fables", mostrar el logo como
 # icono, tener una imagen de fondo y cerrarse solo
-# cuando el usuario presiona la X. La zanahoria debe
-# ir más lenta que Alice para que no la alcance de
-# inmediato. El bullet viaja en línea recta a
-# velocidad constante y desaparece al golpear a
-# cualquier enemigo.
+# cuando el usuario presiona la X. Las zanahorias se
+# guardan en una lista llamada carrots y cada una
+# tiene su propia posición. Cada 5 segundos aparece
+# una zanahoria nueva desde un borde al azar
+# (arriba, abajo, izquierda o derecha). Las
+# zanahorias van más lentas que Alice para que no la
+# alcancen de inmediato. Todas las zanahorias tienen
+# el mismo tamaño y todos los bullets también. Cada
+# bullet viaja en línea recta a velocidad constante
+# y desaparece, junto con la zanahoria, al golpearla.
 # Antes de ejecutarlo hay que instalar pygame:
 #   pip install pygame
 # ==================================================
@@ -47,8 +52,8 @@ import os
 import pygame
 
 # --------------------------------------------------
-# random -> elegir la posición aleatoria donde
-#           aparece la zanahoria.
+# random -> elegir el borde y la posición al azar
+#           donde aparece cada zanahoria.
 # --------------------------------------------------
 import random
 
@@ -90,6 +95,12 @@ ALTO = 600
 # velocidades son iguales en cualquier computadora.
 # --------------------------------------------------
 FPS = 60
+
+# --------------------------------------------------
+# TIEMPO_NUEVO_CARROT -> cada cuántos milisegundos
+# aparece una zanahoria nueva (5000 ms = 5 segundos).
+# --------------------------------------------------
+TIEMPO_NUEVO_CARROT = 5000
 
 
 # --------------------------------------------------
@@ -152,12 +163,39 @@ pygame.display.set_icon(icono)
 
 
 # --------------------------------------------------
+# FUNCIÓN PARA CARGAR IMÁGENES
+# --------------------------------------------------
+
+# --------------------------------------------------
+# cargar_imagen(archivo, alto) -> carga un PNG de la
+# carpeta assets y lo escala a ese alto conservando
+# la proporción, para no deformarlo:
+#   ancho = ancho_original * alto / alto_original
+# Devuelve la imagen ya escalada.
+# - archivo -> nombre del PNG (por ejemplo "Alice.png")
+# - alto    -> alto final en píxeles
+# .convert_alpha() -> respeta la transparencia, la
+# dibuja más rápido y hace que al girarla las
+# esquinas que se agregan también sean
+# transparentes.
+# pygame.transform.smoothscale(imagen, (ancho, alto))
+# -> cambia el tamaño suavizando los bordes.
+# --------------------------------------------------
+def cargar_imagen(archivo, alto):
+    imagen = pygame.image.load(os.path.join(carpeta_assets, archivo)).convert_alpha()
+    ancho = round(imagen.get_width() * alto / imagen.get_height())
+    return pygame.transform.smoothscale(imagen, (ancho, alto))
+
+
+# --------------------------------------------------
 # FONDO DE LA PANTALLA
 # --------------------------------------------------
 
 # --------------------------------------------------
 # pygame.image.load(ruta) -> carga la imagen de fondo.
 # - ruta -> ubicación del archivo Fondo.jpeg
+# No usa cargar_imagen porque es JPEG (no tiene
+# transparencia) y se escala de otra forma.
 # --------------------------------------------------
 fondo = pygame.image.load(os.path.join(carpeta_assets, "Fondo.jpeg"))
 
@@ -172,8 +210,7 @@ fondo = pygame.image.load(os.path.join(carpeta_assets, "Fondo.jpeg"))
 ANCHO_FONDO = round(fondo.get_width() * ALTO / fondo.get_height())
 
 # --------------------------------------------------
-# pygame.transform.smoothscale(imagen, (ancho, alto))
-# -> cambia el tamaño suavizando los bordes.
+# smoothscale -> aplica el nuevo tamaño al fondo.
 # --------------------------------------------------
 fondo = pygame.transform.smoothscale(fondo, (ANCHO_FONDO, ALTO))
 
@@ -190,33 +227,23 @@ fondo_x = (ANCHO - ANCHO_FONDO) // 2
 # --------------------------------------------------
 
 # --------------------------------------------------
-# Alice.png -> se usa en vez de Alice.jpeg porque el
-# JPEG no guarda transparencia (su "fondo" es un
-# cuadriculado blanco). El PNG tiene el fondo
-# transparente y ya viene recortado al tamaño exacto
-# del personaje.
-# .convert_alpha() -> prepara la imagen respetando
-# la transparencia y hace que se dibuje más rápido.
-# --------------------------------------------------
-character_alice = pygame.image.load(os.path.join(carpeta_assets, "Alice.png")).convert_alpha()
-
-# --------------------------------------------------
 # ALTO_ALICE -> 150 px (un cuarto de la ventana),
 # deja espacio libre para moverse.
 # --------------------------------------------------
 ALTO_ALICE = 150
 
 # --------------------------------------------------
-# ANCHO_ALICE -> se calcula a partir del alto para
-# no deformarla, conservando la proporción original:
-#   ancho = ancho_original * ALTO_ALICE / alto_original
+# character_alice -> Alice.png escalada a ALTO_ALICE.
+# Se usa el PNG en vez de Alice.jpeg porque el JPEG
+# no guarda transparencia (su "fondo" es un
+# cuadriculado blanco).
 # --------------------------------------------------
-ANCHO_ALICE = round(character_alice.get_width() * ALTO_ALICE / character_alice.get_height())
+character_alice = cargar_imagen("Alice.png", ALTO_ALICE)
 
 # --------------------------------------------------
-# smoothscale -> aplica el nuevo tamaño a la imagen.
+# ANCHO_ALICE -> el ancho que quedó tras escalarla.
 # --------------------------------------------------
-character_alice = pygame.transform.smoothscale(character_alice, (ANCHO_ALICE, ALTO_ALICE))
+ANCHO_ALICE = character_alice.get_width()
 
 
 # --------------------------------------------------
@@ -263,145 +290,345 @@ speed_character_alice = 5
 
 
 # --------------------------------------------------
-# ENEMIGO: LA ZANAHORIA (IMAGEN Y TAMAÑO)
+# ENEMIGOS: LAS ZANAHORIAS (IMAGEN Y TAMAÑO)
 # --------------------------------------------------
 
 # --------------------------------------------------
-# Carrot.png -> igual que con Alice, se usa el PNG
-# porque tiene el fondo transparente y viene
-# recortada al tamaño exacto del dibujo; así se ve
-# el fondo del juego alrededor de ella.
-# --------------------------------------------------
-carrot_img = pygame.image.load(os.path.join(carpeta_assets, "Carrot.png")).convert_alpha()
-
-# --------------------------------------------------
-# ALTO_CARROT -> 60 px.
+# ALTO_CARROT -> 60 px. Todas las zanahorias usan
+# esta misma medida.
 # --------------------------------------------------
 ALTO_CARROT = 60
 
 # --------------------------------------------------
-# ANCHO_CARROT -> la imagen es alargada (unas 2.3
-# veces más ancha que alta). En vez de forzarla a un
-# cuadrado de 50 x 50, que la aplastaba, se escala
-# por el alto conservando la proporción y queda de
-# unos 140 x 60:
-#   ancho = ancho_original * ALTO_CARROT / alto_original
+# carrot_img -> Carrot.png escalada a ALTO_CARROT.
+# La imagen es alargada (unas 2.3 veces más ancha
+# que alta), así que queda de unos 140 x 60. Se
+# carga una sola vez y todas las zanahorias la
+# comparten: por eso todas miden lo mismo.
 # --------------------------------------------------
-ANCHO_CARROT = round(carrot_img.get_width() * ALTO_CARROT / carrot_img.get_height())
+carrot_img = cargar_imagen("Carrot.png", ALTO_CARROT)
 
 # --------------------------------------------------
-# smoothscale -> aplica el nuevo tamaño a la imagen.
+# ANCHO_CARROT -> el ancho que quedó tras escalarla.
 # --------------------------------------------------
-carrot_img = pygame.transform.smoothscale(carrot_img, (ANCHO_CARROT, ALTO_CARROT))
+ANCHO_CARROT = carrot_img.get_width()
 
 
 # --------------------------------------------------
-# ZANAHORIA: POSICIÓN INICIAL Y VELOCIDAD
+# ZANAHORIAS: LISTA, VELOCIDAD Y TEMPORIZADOR
 # --------------------------------------------------
 
 # --------------------------------------------------
-# random.randint(inicio, fin) -> número entero al
-# azar entre inicio y fin (ambos incluidos). Así
-# cada partida empieza en un lugar distinto.
-# - 0 -> borde izquierdo / superior
-# - ANCHO - ANCHO_CARROT -> lo más a la derecha que
-#   puede aparecer sin salirse de la ventana
+# carrots -> lista con todas las zanahorias vivas.
+# Cada zanahoria es un diccionario con su propia
+# posición (su esquina superior izquierda):
+#   {"x": 120, "y": -60}
+# Empieza vacía; la primera se agrega antes del loop.
 # --------------------------------------------------
-carrot_x = random.randint(0, ANCHO - ANCHO_CARROT)
-
-# --------------------------------------------------
-# - ALTO - ALTO_CARROT -> lo más abajo que puede
-#   aparecer sin salirse de la ventana
-# --------------------------------------------------
-carrot_y = random.randint(0, ALTO - ALTO_CARROT)
+carrots = []
 
 # --------------------------------------------------
 # speed_carrot -> 2.5, la mitad de la velocidad de
-# Alice, para que no la alcance inmediatamente y
+# Alice, para que no la alcancen inmediatamente y
 # haya tiempo de escapar.
 # --------------------------------------------------
 speed_carrot = 2.5
 
+# --------------------------------------------------
+# NUEVO_CARROT -> un evento propio del juego.
+# pygame.USEREVENT es el primer número libre para
+# eventos que inventa el programador.
+# --------------------------------------------------
+NUEVO_CARROT = pygame.USEREVENT
 
 # --------------------------------------------------
-# BULLET (IMAGEN Y TAMAÑO)
+# pygame.time.set_timer(evento, milisegundos) ->
+# pygame mete ese evento en la lista de eventos cada
+# cierto tiempo, como si fuera una tecla. En el loop
+# se revisa igual que QUIT o KEYDOWN.
+# - NUEVO_CARROT        -> el evento que se lanza
+# - TIEMPO_NUEVO_CARROT -> cada 5000 ms
 # --------------------------------------------------
+pygame.time.set_timer(NUEVO_CARROT, TIEMPO_NUEVO_CARROT)
+
 
 # --------------------------------------------------
-# Bullet.png -> igual que con Alice y la zanahoria,
-# se usa el PNG porque tiene el fondo transparente
-# y viene recortado al tamaño exacto del dibujo (el
-# JPEG traía un cuadriculado que se veía como un
-# rectángulo alrededor del bullet).
-# .convert_alpha() -> respeta la transparencia, la
-# dibuja más rápido y hace que al girarla las
-# esquinas que se agregan también sean
-# transparentes.
+# BULLETS (IMAGEN Y TAMAÑO)
 # --------------------------------------------------
-bullet_img = pygame.image.load(os.path.join(carpeta_assets, "Bullet.png")).convert_alpha()
 
 # --------------------------------------------------
 # ALTO_BULLET -> igual que ALTO_CARROT (60 px), para
-# que el bullet sea del mismo tamaño que la
-# zanahoria.
+# que el bullet sea del mismo tamaño que las
+# zanahorias.
 # --------------------------------------------------
 ALTO_BULLET = ALTO_CARROT
 
 # --------------------------------------------------
-# ANCHO_BULLET -> se escala por el alto conservando
-# la proporción; queda de unos 137 x 60, casi igual
-# que la zanahoria (140 x 60):
-#   ancho = ancho_original * ALTO_BULLET / alto_original
+# bullet_img -> Bullet.png escalada a ALTO_BULLET
+# (unos 137 x 60). Todos los bullets salen de esta
+# misma imagen, así que todos miden lo mismo. El
+# JPEG traía un cuadriculado que se veía como un
+# rectángulo alrededor, por eso se usa el PNG.
 # --------------------------------------------------
-ANCHO_BULLET = round(bullet_img.get_width() * ALTO_BULLET / bullet_img.get_height())
-
-# --------------------------------------------------
-# smoothscale -> aplica el nuevo tamaño a la imagen.
-# --------------------------------------------------
-bullet_img = pygame.transform.smoothscale(bullet_img, (ANCHO_BULLET, ALTO_BULLET))
+bullet_img = cargar_imagen("Bullet.png", ALTO_BULLET)
 
 
 # --------------------------------------------------
-# BULLET: ESTADO, POSICIÓN Y VELOCIDAD
+# BULLETS: LISTA Y VELOCIDAD
 # --------------------------------------------------
 
 # --------------------------------------------------
-# bullet_activo -> si hay un bullet volando:
-# - False -> no hay ninguno, Enter puede lanzar uno
-# - True  -> va volando; Enter no hace nada hasta
-#   que desaparezca
+# bullets -> lista con todos los bullets que van
+# volando. Cada bullet es un diccionario:
+# - "x", "y"               -> su CENTRO (no su
+#   esquina), así es fácil lanzarlo desde el centro
+#   de Alice y revisar si toca a una zanahoria
+# - "cambio_x", "cambio_y" -> dirección con tamaño 1;
+#   se calcula una sola vez al lanzarlo y ya no
+#   cambia: por eso viaja en línea recta
+# - "imagen"               -> bullet_img girada para
+#   que la punta mire hacia su zanahoria
 # --------------------------------------------------
-bullet_activo = False
-
-# --------------------------------------------------
-# bullet_x, bullet_y -> el CENTRO del bullet (no su
-# esquina). Así es más fácil lanzarlo desde el
-# centro de Alice y revisar si toca a un enemigo.
-# --------------------------------------------------
-bullet_x = 0
-bullet_y = 0
-
-# --------------------------------------------------
-# bullet_cambio_x / _y -> dirección hacia el enemigo
-# con tamaño 1. Se calcula una sola vez al lanzarlo
-# y ya no cambia: por eso viaja en línea recta.
-# --------------------------------------------------
-bullet_cambio_x = 0
-bullet_cambio_y = 0
-
-# --------------------------------------------------
-# bullet_girado -> la imagen del bullet girada para
-# que la punta mire hacia el enemigo.
-# --------------------------------------------------
-bullet_girado = bullet_img
+bullets = []
 
 # --------------------------------------------------
 # speed_bullet -> 8 px por vuelta (480 px por
 # segundo), siempre igual (velocidad constante);
-# más rápido que Alice y que la zanahoria, pero lo
+# más rápido que Alice y que las zanahorias, pero lo
 # bastante lento para verlo volar.
 # --------------------------------------------------
 speed_bullet = 8
+
+
+# --------------------------------------------------
+# FUNCIONES DE MATEMÁTICAS
+# --------------------------------------------------
+
+# --------------------------------------------------
+# distancia(x1, y1, x2, y2) -> la línea recta entre
+# dos puntos (teorema de Pitágoras):
+#   distancia = raíz(dx² + dy²)  -> ** 0.5
+# --------------------------------------------------
+def distancia(x1, y1, x2, y2):
+    return ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+
+# --------------------------------------------------
+# direccion_hacia(x1, y1, x2, y2) -> devuelve
+# (cambio_x, cambio_y): la dirección del punto 1 al
+# punto 2 con tamaño 1. Se obtiene dividiendo dx y
+# dy entre la distancia; al multiplicarla por una
+# velocidad se avanza siempre lo mismo, aunque sea
+# en diagonal. La usan las zanahorias para perseguir
+# a Alice y los bullets para apuntar.
+# Si la distancia es 0 ya están en el mismo punto y
+# devuelve (0, 0) (dividir entre 0 da error).
+# --------------------------------------------------
+def direccion_hacia(x1, y1, x2, y2):
+    d = distancia(x1, y1, x2, y2)
+    if d == 0:
+        return 0, 0
+    return (x2 - x1) / d, (y2 - y1) / d
+
+
+# --------------------------------------------------
+# FUNCIONES DE ALICE
+# --------------------------------------------------
+
+# --------------------------------------------------
+# centro_alice() -> devuelve (x, y) del centro de
+# Alice: esquina + mitad del tamaño.
+# --------------------------------------------------
+def centro_alice():
+    return character_alice_x + ANCHO_ALICE / 2, character_alice_y + ALTO_ALICE / 2
+
+# --------------------------------------------------
+# limitar(valor, minimo, maximo) -> si el valor se
+# pasa de un límite lo regresa a ese límite. Sirve
+# para que Alice no salga de la ventana.
+# --------------------------------------------------
+def limitar(valor, minimo, maximo):
+    if valor < minimo:
+        return minimo
+    if valor > maximo:
+        return maximo
+    return valor
+
+
+# --------------------------------------------------
+# FUNCIONES DE LAS ZANAHORIAS
+# --------------------------------------------------
+
+# --------------------------------------------------
+# crear_carrot() -> agrega a la lista carrots una
+# zanahoria nueva justo afuera de un borde elegido
+# al azar, para que entre caminando a la pantalla.
+# random.choice(lista) -> elige un elemento al azar.
+# random.randint(inicio, fin) -> entero al azar
+# entre inicio y fin (ambos incluidos).
+# --------------------------------------------------
+def crear_carrot():
+    borde = random.choice(["arriba", "abajo", "izquierda", "derecha"])
+
+    # ----------------------------------------------
+    # arriba -> x al azar; y = -ALTO_CARROT, queda
+    # escondida justo encima de la ventana
+    # ----------------------------------------------
+    if borde == "arriba":
+        x = random.randint(0, ANCHO - ANCHO_CARROT)
+        y = -ALTO_CARROT
+    # ----------------------------------------------
+    # abajo -> x al azar; y = ALTO, justo debajo
+    # ----------------------------------------------
+    elif borde == "abajo":
+        x = random.randint(0, ANCHO - ANCHO_CARROT)
+        y = ALTO
+    # ----------------------------------------------
+    # izquierda -> y al azar; x = -ANCHO_CARROT,
+    # justo a la izquierda
+    # ----------------------------------------------
+    elif borde == "izquierda":
+        x = -ANCHO_CARROT
+        y = random.randint(0, ALTO - ALTO_CARROT)
+    # ----------------------------------------------
+    # derecha -> y al azar; x = ANCHO, justo a la
+    # derecha
+    # ----------------------------------------------
+    else:
+        x = ANCHO
+        y = random.randint(0, ALTO - ALTO_CARROT)
+
+    carrots.append({"x": x, "y": y})
+
+# --------------------------------------------------
+# centro_carrot(carrot) -> devuelve (x, y) del centro
+# de una zanahoria: esquina + mitad del tamaño.
+# --------------------------------------------------
+def centro_carrot(carrot):
+    return carrot["x"] + ANCHO_CARROT / 2, carrot["y"] + ALTO_CARROT / 2
+
+# --------------------------------------------------
+# rect_carrot(carrot) -> pygame.Rect(x, y, ancho,
+# alto): el rectángulo que ocupa la zanahoria. Se
+# usa para saber si un bullet la toca.
+# --------------------------------------------------
+def rect_carrot(carrot):
+    return pygame.Rect(carrot["x"], carrot["y"], ANCHO_CARROT, ALTO_CARROT)
+
+# --------------------------------------------------
+# mover_carrots() -> cada zanahoria da un paso de
+# speed_carrot píxeles hacia el centro de Alice.
+# Cada una calcula su propia dirección, así llegan
+# desde lados distintos.
+# --------------------------------------------------
+def mover_carrots():
+    alice_x, alice_y = centro_alice()
+    for carrot in carrots:
+        carrot_x, carrot_y = centro_carrot(carrot)
+        cambio_x, cambio_y = direccion_hacia(carrot_x, carrot_y, alice_x, alice_y)
+        carrot["x"] += cambio_x * speed_carrot
+        carrot["y"] += cambio_y * speed_carrot
+
+# --------------------------------------------------
+# carrot_mas_cercano(x, y) -> revisa todas las
+# zanahorias y devuelve la que está más cerca del
+# punto x, y. Si la lista está vacía devuelve None.
+# - x, y -> punto desde donde se mide (Alice)
+# --------------------------------------------------
+def carrot_mas_cercano(x, y):
+    mas_cercano = None
+    menor_distancia = 0
+    for carrot in carrots:
+        carrot_x, carrot_y = centro_carrot(carrot)
+        distancia_carrot = distancia(x, y, carrot_x, carrot_y)
+
+        # ------------------------------------------
+        # Si es la primera o está más cerca que la
+        # mejor hasta ahora, se guarda.
+        # ------------------------------------------
+        if mas_cercano is None or distancia_carrot < menor_distancia:
+            mas_cercano = carrot
+            menor_distancia = distancia_carrot
+    return mas_cercano
+
+
+# --------------------------------------------------
+# FUNCIONES DE LOS BULLETS
+# --------------------------------------------------
+
+# --------------------------------------------------
+# disparar() -> lanza un bullet desde el centro de
+# Alice hacia la zanahoria más cercana. Si no hay
+# zanahorias no hace nada.
+# --------------------------------------------------
+def disparar():
+    bullet_x, bullet_y = centro_alice()
+    objetivo = carrot_mas_cercano(bullet_x, bullet_y)
+    if objetivo is None:
+        return
+
+    objetivo_x, objetivo_y = centro_carrot(objetivo)
+    cambio_x, cambio_y = direccion_hacia(bullet_x, bullet_y, objetivo_x, objetivo_y)
+
+    # ----------------------------------------------
+    # math.atan2(y, x) -> el ángulo de la dirección.
+    # Se usa -y porque en pygame la y crece hacia
+    # abajo. math.degrees -> lo pasa a grados.
+    # ----------------------------------------------
+    angulo = math.degrees(math.atan2(-cambio_y, cambio_x))
+
+    # ----------------------------------------------
+    # pygame.transform.rotate(imagen, grados) -> gira
+    # la imagen (la original mira a la derecha).
+    # ----------------------------------------------
+    imagen = pygame.transform.rotate(bullet_img, angulo)
+
+    bullets.append({
+        "x": bullet_x,
+        "y": bullet_y,
+        "cambio_x": cambio_x,
+        "cambio_y": cambio_y,
+        "imagen": imagen,
+    })
+
+# --------------------------------------------------
+# fuera_de_pantalla(x, y) -> True si el punto ya
+# salió de la ventana.
+# --------------------------------------------------
+def fuera_de_pantalla(x, y):
+    return x < 0 or x > ANCHO or y < 0 or y > ALTO
+
+# --------------------------------------------------
+# mover_bullets() -> cada bullet avanza en su misma
+# dirección y con la misma velocidad (línea recta y
+# constante). Si falla y sale de la ventana, se
+# quita de la lista.
+# bullets[:] -> una copia de la lista; se recorre la
+# copia para poder borrar de la original sin
+# saltarse ningún bullet.
+# --------------------------------------------------
+def mover_bullets():
+    for bullet in bullets[:]:
+        bullet["x"] += bullet["cambio_x"] * speed_bullet
+        bullet["y"] += bullet["cambio_y"] * speed_bullet
+        if fuera_de_pantalla(bullet["x"], bullet["y"]):
+            bullets.remove(bullet)
+
+# --------------------------------------------------
+# revisar_golpes() -> si el centro de un bullet está
+# dentro de una zanahoria, se quitan los dos de sus
+# listas.
+# .collidepoint(x, y) -> True si el punto está
+# dentro del rectángulo.
+# break -> el bullet ya golpeó, no se revisan las
+# demás zanahorias para ese bullet.
+# --------------------------------------------------
+def revisar_golpes():
+    for bullet in bullets[:]:
+        for carrot in carrots:
+            if rect_carrot(carrot).collidepoint(bullet["x"], bullet["y"]):
+                bullets.remove(bullet)
+                carrots.remove(carrot)
+                break
 
 
 # --------------------------------------------------
@@ -412,96 +639,43 @@ speed_bullet = 8
 # pantalla.blit(imagen, (x, y)) -> pega una imagen
 # sobre la pantalla en esa posición (la esquina
 # superior izquierda de la imagen queda en x, y).
-# - x -> posición horizontal en píxeles
-# - y -> posición vertical en píxeles
 # --------------------------------------------------
 
 # --------------------------------------------------
-# character(x, y) -> dibuja a Alice.
+# dibujar_alice() -> dibuja a Alice.
 # --------------------------------------------------
-def character(x, y):
-    pantalla.blit(character_alice, (x, y))
+def dibujar_alice():
+    pantalla.blit(character_alice, (character_alice_x, character_alice_y))
 
 # --------------------------------------------------
-# carrot(x, y) -> dibuja la zanahoria.
+# dibujar_carrots() -> dibuja todas las zanahorias,
+# cada una en su posición, con la misma imagen.
 # --------------------------------------------------
-def carrot(x, y):
-    pantalla.blit(carrot_img, (x, y))
+def dibujar_carrots():
+    for carrot in carrots:
+        pantalla.blit(carrot_img, (carrot["x"], carrot["y"]))
 
 # --------------------------------------------------
-# bullet(x, y) -> dibuja el bullet. Como x, y son su
-# centro, se le resta la mitad de su tamaño para
-# saber dónde va la esquina superior izquierda.
+# dibujar_bullets() -> dibuja todos los bullets.
+# Como x, y son su centro, se le resta la mitad de
+# su tamaño para saber dónde va la esquina superior
+# izquierda.
 # --------------------------------------------------
-def bullet(x, y):
-    pantalla.blit(bullet_girado, (x - bullet_girado.get_width() / 2, y - bullet_girado.get_height() / 2))
+def dibujar_bullets():
+    for bullet in bullets:
+        imagen = bullet["imagen"]
+        pantalla.blit(imagen, (bullet["x"] - imagen.get_width() / 2, bullet["y"] - imagen.get_height() / 2))
 
 
 # --------------------------------------------------
-# FUNCIONES DE LOS ENEMIGOS
+# PRIMERA ZANAHORIA
 # --------------------------------------------------
 
 # --------------------------------------------------
-# lista_enemigos() -> devuelve todos los enemigos
-# como (nombre, x, y, ancho, alto). Al agregar uno
-# nuevo (por ejemplo el White Rabbit) se suma otra
-# línea aquí y el bullet ya podrá apuntarle y
-# golpearlo. El nombre sirve para saber a quién
-# golpeó (paso 8 del loop).
+# crear_carrot() -> la primera entra desde el
+# inicio; las demás llegan cada 5 segundos.
 # --------------------------------------------------
-def lista_enemigos():
-    return [
-        ("carrot", carrot_x, carrot_y, ANCHO_CARROT, ALTO_CARROT),
-    ]
-
-# --------------------------------------------------
-# posicion_lejos_de_alice(ancho, alto) -> elige una
-# posición al azar dentro de la ventana que esté a
-# más de 300 px de Alice, para que el enemigo no
-# reaparezca encima de ella. Si sale muy cerca, el
-# while vuelve a sortear.
-# - ancho, alto -> tamaño del enemigo, para que no
-#   se salga de la ventana
-# --------------------------------------------------
-def posicion_lejos_de_alice(ancho, alto):
-    while True:
-        x = random.randint(0, ANCHO - ancho)
-        y = random.randint(0, ALTO - alto)
-        if ((x - character_alice_x) ** 2 + (y - character_alice_y) ** 2) ** 0.5 > 300:
-            return x, y
-
-# --------------------------------------------------
-# enemigo_mas_cercano(x, y) -> revisa cada enemigo y
-# devuelve el centro (centro_x, centro_y) del que
-# está más cerca del punto x, y. Si no hay enemigos
-# devuelve None.
-# - x, y -> punto desde donde se mide (Alice)
-# --------------------------------------------------
-def enemigo_mas_cercano(x, y):
-    mas_cercano = None
-    menor_distancia = 0
-    for nombre, enemigo_x, enemigo_y, enemigo_ancho, enemigo_alto in lista_enemigos():
-        # ------------------------------------------
-        # centro del enemigo = esquina + mitad del
-        # tamaño
-        # ------------------------------------------
-        centro_x = enemigo_x + enemigo_ancho / 2
-        centro_y = enemigo_y + enemigo_alto / 2
-
-        # ------------------------------------------
-        # distancia_enemigo -> Pitágoras otra vez,
-        # igual que en la persecución de la zanahoria.
-        # ------------------------------------------
-        distancia_enemigo = ((centro_x - x) ** 2 + (centro_y - y) ** 2) ** 0.5
-
-        # ------------------------------------------
-        # Si es el primero o está más cerca que el
-        # mejor hasta ahora, se guarda.
-        # ------------------------------------------
-        if mas_cercano is None or distancia_enemigo < menor_distancia:
-            mas_cercano = (centro_x, centro_y)
-            menor_distancia = distancia_enemigo
-    return mas_cercano
+crear_carrot()
 
 
 # --------------------------------------------------
@@ -521,9 +695,9 @@ while se_ejecuta:
     # ----------------------------------------------
 
     # ----------------------------------------------
-    # pygame.event.get() -> devuelve todo lo que hizo
-    # el usuario desde la vuelta anterior (teclas,
-    # mouse, clic en la X).
+    # pygame.event.get() -> devuelve todo lo que pasó
+    # desde la vuelta anterior (teclas, mouse, clic
+    # en la X y el temporizador de zanahorias).
     # ----------------------------------------------
     for evento in pygame.event.get():
         # ------------------------------------------
@@ -532,6 +706,13 @@ while se_ejecuta:
         # ------------------------------------------
         if evento.type == pygame.QUIT:
             se_ejecuta = False
+
+        # ------------------------------------------
+        # NUEVO_CARROT -> pasaron 5 segundos: entra
+        # una zanahoria más.
+        # ------------------------------------------
+        if evento.type == NUEVO_CARROT:
+            crear_carrot()
 
         # ------------------------------------------
         # 2. PRESIONAR UNA TECLA (KEYDOWN)
@@ -567,56 +748,10 @@ while se_ejecuta:
             # K_RETURN / K_KP_ENTER / K_SPACE -> Enter
             # del teclado, Enter del teclado numérico
             # o la barra espaciadora: lanza un bullet
-            # si no hay otro volando.
+            # hacia la zanahoria más cercana.
             # --------------------------------------
             elif evento.key == pygame.K_RETURN or evento.key == pygame.K_KP_ENTER or evento.key == pygame.K_SPACE:
-                if not bullet_activo:
-                    # ------------------------------
-                    # Sale del centro de Alice.
-                    # ------------------------------
-                    bullet_x = character_alice_x + ANCHO_ALICE / 2
-                    bullet_y = character_alice_y + ALTO_ALICE / 2
-
-                    # ------------------------------
-                    # objetivo -> centro del enemigo
-                    # más cercano en este momento.
-                    # ------------------------------
-                    objetivo = enemigo_mas_cercano(bullet_x, bullet_y)
-
-                    if objetivo is not None:
-                        # --------------------------
-                        # Igual que con la zanahoria:
-                        # dx, dy y Pitágoras para la
-                        # dirección con tamaño 1.
-                        # --------------------------
-                        dx_bullet = objetivo[0] - bullet_x
-                        dy_bullet = objetivo[1] - bullet_y
-                        distancia_bullet = (dx_bullet ** 2 + dy_bullet ** 2) ** 0.5
-
-                        if distancia_bullet != 0:
-                            bullet_cambio_x = dx_bullet / distancia_bullet
-                            bullet_cambio_y = dy_bullet / distancia_bullet
-
-                            # ----------------------
-                            # math.atan2(y, x) -> el
-                            # ángulo de la dirección.
-                            # Se usa -y porque en
-                            # pygame la y crece hacia
-                            # abajo.
-                            # math.degrees -> lo pasa
-                            # a grados.
-                            # ----------------------
-                            angulo = math.degrees(math.atan2(-bullet_cambio_y, bullet_cambio_x))
-
-                            # ----------------------
-                            # pygame.transform.rotate
-                            # (imagen, grados) -> gira
-                            # la imagen (la original
-                            # mira a la derecha).
-                            # ----------------------
-                            bullet_girado = pygame.transform.rotate(bullet_img, angulo)
-
-                            bullet_activo = True
+                disparar()
 
         # ------------------------------------------
         # 3. SOLTAR UNA FLECHA (KEYUP)
@@ -641,145 +776,49 @@ while se_ejecuta:
                 character_alice_cambio_y = 0
 
     # ----------------------------------------------
-    # 4. MOVER A ALICE
+    # 4. MOVER A ALICE SIN SALIR DE LA VENTANA
     # ----------------------------------------------
 
     # ----------------------------------------------
-    # Nueva posición = posición + dirección * velocidad
+    # Nueva posición = posición + dirección * velocidad,
+    # y limitar() la regresa al borde si se pasa. Se
+    # resta su tamaño porque x, y marcan la esquina
+    # superior izquierda de la imagen.
+    # - x: de 0 a ANCHO - ANCHO_ALICE
+    # - y: de 0 a ALTO - ALTO_ALICE
     # ----------------------------------------------
-    character_alice_x += character_alice_cambio_x * speed_character_alice
-    character_alice_y += character_alice_cambio_y * speed_character_alice
+    character_alice_x = limitar(character_alice_x + character_alice_cambio_x * speed_character_alice, 0, ANCHO - ANCHO_ALICE)
+    character_alice_y = limitar(character_alice_y + character_alice_cambio_y * speed_character_alice, 0, ALTO - ALTO_ALICE)
 
     # ----------------------------------------------
-    # 5. NO DEJAR QUE ALICE SALGA DE LA VENTANA
+    # 5. LAS ZANAHORIAS PERSIGUEN A ALICE
     # ----------------------------------------------
+    mover_carrots()
 
     # ----------------------------------------------
-    # Si pasa del borde se regresa al límite. Se resta
-    # su tamaño porque x, y marcan la esquina superior
-    # izquierda de la imagen.
-    # - x mínimo: 0 / x máximo: ANCHO - ANCHO_ALICE
+    # 6. MOVER LOS BULLETS
     # ----------------------------------------------
-    if character_alice_x < 0:
-        character_alice_x = 0
-    elif character_alice_x > ANCHO - ANCHO_ALICE:
-        character_alice_x = ANCHO - ANCHO_ALICE
+    mover_bullets()
 
     # ----------------------------------------------
-    # - y mínimo: 0 / y máximo: ALTO - ALTO_ALICE
+    # 7. LOS BULLETS GOLPEAN A LAS ZANAHORIAS
     # ----------------------------------------------
-    if character_alice_y < 0:
-        character_alice_y = 0
-    elif character_alice_y > ALTO - ALTO_ALICE:
-        character_alice_y = ALTO - ALTO_ALICE
+    revisar_golpes()
 
     # ----------------------------------------------
-    # 6. LA ZANAHORIA PERSIGUE A ALICE
-    # ----------------------------------------------
-
-    # ----------------------------------------------
-    # dx, dy -> cuánto le falta a la zanahoria para
-    # llegar a Alice en horizontal y en vertical.
-    # ----------------------------------------------
-    dx = character_alice_x - carrot_x
-    dy = character_alice_y - carrot_y
-
-    # ----------------------------------------------
-    # distancia -> la línea recta entre las dos
-    # (teorema de Pitágoras):
-    #   distancia = raíz(dx² + dy²)  -> ** 0.5
-    # ----------------------------------------------
-    distancia = (dx ** 2 + dy ** 2) ** 0.5
-
-    # ----------------------------------------------
-    # dx / distancia y dy / distancia -> dan la
-    # dirección hacia Alice con tamaño 1. Al
-    # multiplicarla por speed_carrot, la zanahoria
-    # avanza siempre 0.5 px por vuelta, aunque vaya
-    # en diagonal.
-    # Si distancia es 0 ya están en el mismo punto y
-    # no se divide (dividir entre 0 da error).
-    # ----------------------------------------------
-    if distancia != 0:
-        carrot_x += (dx / distancia) * speed_carrot
-        carrot_y += (dy / distancia) * speed_carrot
-
-    # ----------------------------------------------
-    # 7. MOVER EL BULLET
-    # ----------------------------------------------
-
-    # ----------------------------------------------
-    # Avanza siempre en la misma dirección y con la
-    # misma velocidad -> línea recta y constante.
-    # ----------------------------------------------
-    if bullet_activo:
-        bullet_x += bullet_cambio_x * speed_bullet
-        bullet_y += bullet_cambio_y * speed_bullet
-
-        # ------------------------------------------
-        # Si el enemigo se movió y el bullet falla,
-        # desaparece al salir de la ventana.
-        # ------------------------------------------
-        if bullet_x < 0 or bullet_x > ANCHO or bullet_y < 0 or bullet_y > ALTO:
-            bullet_activo = False
-
-    # ----------------------------------------------
-    # 8. EL BULLET GOLPEA A UN ENEMIGO
-    # ----------------------------------------------
-
-    # ----------------------------------------------
-    # pygame.Rect(x, y, ancho, alto) -> el rectángulo
-    # que ocupa el enemigo.
-    # .collidepoint(x, y) -> True si el punto está
-    # dentro. Se revisa el centro del bullet contra
-    # todos los enemigos, así funciona con los que
-    # se agreguen después.
-    # ----------------------------------------------
-    if bullet_activo:
-        for nombre, enemigo_x, enemigo_y, enemigo_ancho, enemigo_alto in lista_enemigos():
-            if pygame.Rect(enemigo_x, enemigo_y, enemigo_ancho, enemigo_alto).collidepoint(bullet_x, bullet_y):
-                # ----------------------------------
-                # El bullet desaparece.
-                # ----------------------------------
-                bullet_activo = False
-
-                # ----------------------------------
-                # El enemigo golpeado reaparece lejos
-                # de Alice. Así se nota el golpe y el
-                # siguiente disparo tiene distancia
-                # para verse volar. Para el White
-                # Rabbit se agrega otro elif con su
-                # nombre.
-                # ----------------------------------
-                if nombre == "carrot":
-                    carrot_x, carrot_y = posicion_lejos_de_alice(ANCHO_CARROT, ALTO_CARROT)
-
-    # ----------------------------------------------
-    # 9. DIBUJAR EL CUADRO
+    # 8. DIBUJAR EL CUADRO
     # ----------------------------------------------
 
     # ----------------------------------------------
     # El orden importa: lo que se dibuja después
     # queda encima.
     # - fondo, en (fondo_x, 0) -> centrado
+    # - Alice, las zanahorias y los bullets
     # ----------------------------------------------
     pantalla.blit(fondo, (fondo_x, 0))
-
-    # ----------------------------------------------
-    # - Alice en su posición actual
-    # ----------------------------------------------
-    character(character_alice_x, character_alice_y)
-
-    # ----------------------------------------------
-    # - la zanahoria en su posición actual
-    # ----------------------------------------------
-    carrot(carrot_x, carrot_y)
-
-    # ----------------------------------------------
-    # - el bullet, solo si está volando
-    # ----------------------------------------------
-    if bullet_activo:
-        bullet(bullet_x, bullet_y)
+    dibujar_alice()
+    dibujar_carrots()
+    dibujar_bullets()
 
     # ----------------------------------------------
     # pygame.display.update() -> muestra en la ventana
