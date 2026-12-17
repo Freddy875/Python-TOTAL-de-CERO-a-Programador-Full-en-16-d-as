@@ -550,6 +550,71 @@ def carrot_mas_cercano(x, y):
             menor_distancia = distancia_carrot
     return mas_cercano
 
+# --------------------------------------------------
+# DISTANCIA_CHOQUE -> si el centro del bullet queda a
+# menos de 30 px del centro de una zanahoria, se
+# cuenta como golpe (la mitad de ALTO_CARROT).
+# --------------------------------------------------
+DISTANCIA_CHOQUE = 30
+
+# --------------------------------------------------
+# detectar_colisiones() -> revisa cada bullet contra
+# cada zanahoria midiendo la distancia entre sus
+# centros (teorema de Pitágoras, con distancia()).
+# Si están a menos de DISTANCIA_CHOQUE, chocaron:
+# el bullet no pasa a la lista nueva y la zanahoria
+# se quita, así los dos desaparecen de la pantalla.
+# global -> permite reemplazar las listas bullets y
+# carrots que están fuera de la función.
+# - bullets_restantes -> bullets que no chocaron
+# - carrots_restantes -> copia de carrots; se le
+#   quitan las zanahorias golpeadas
+# --------------------------------------------------
+def detectar_colisiones():
+    global bullets, carrots
+
+    bullets_restantes = []
+    carrots_restantes = list(carrots)
+
+    for bullet_actual in bullets:
+        bullet_choco = False
+
+        # ------------------------------------------
+        # Se recorre carrots_restantes (y no
+        # carrots) para que una zanahoria ya
+        # golpeada no se pueda golpear dos veces en
+        # la misma vuelta.
+        # ------------------------------------------
+        for carrot_actual in carrots_restantes:
+            # --------------------------------------
+            # Cada bullet y cada zanahoria es un
+            # diccionario: se leen con ["x"] y ["y"]
+            # (no con [0] y [1]). Del bullet ya se
+            # guarda su centro; de la zanahoria se
+            # obtiene con centro_carrot().
+            # --------------------------------------
+            carrot_x, carrot_y = centro_carrot(carrot_actual)
+            distancia_choque = distancia(bullet_actual["x"], bullet_actual["y"], carrot_x, carrot_y)
+
+            # --------------------------------------
+            # Menos de DISTANCIA_CHOQUE -> colisión:
+            # se quita la zanahoria y se deja de
+            # revisar este bullet (break).
+            # --------------------------------------
+            if distancia_choque < DISTANCIA_CHOQUE:
+                bullet_choco = True
+                carrots_restantes.remove(carrot_actual)
+                break
+
+        # ------------------------------------------
+        # Solo los bullets que no chocaron siguen
+        # volando.
+        # ------------------------------------------
+        if not bullet_choco:
+            bullets_restantes.append(bullet_actual)
+
+    bullets = bullets_restantes
+    carrots = carrots_restantes
 
 # --------------------------------------------------
 # FUNCIONES DE LOS BULLETS
@@ -804,6 +869,14 @@ while se_ejecuta:
     # 7. LOS BULLETS GOLPEAN A LAS ZANAHORIAS
     # ----------------------------------------------
     revisar_golpes()
+
+    # ----------------------------------------------
+    # detectar_colisiones() -> segunda revisión, por
+    # distancia entre centros: si un bullet llega a
+    # menos de 30 px de una zanahoria, los dos
+    # desaparecen.
+    # ----------------------------------------------
+    detectar_colisiones()
 
     # ----------------------------------------------
     # 8. DIBUJAR EL CUADRO
