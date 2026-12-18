@@ -742,6 +742,14 @@ def dibujar_bullets():
 # --------------------------------------------------
 crear_carrot()
 
+# Puntaje
+puntaje = 0
+fuente = pygame.font.Font(None, 36)  # Fuente predeterminada, tamaño 36
+
+def dibujar_puntaje():
+    texto = fuente.render(f"Puntaje: {puntaje}", True, (255, 255, 255))  # Color blanco
+    pantalla.blit(texto, (10, 10))  # Dibuja el puntaje en la esquina superior izquierda
+
 
 # --------------------------------------------------
 # LOOP DE JUEGO
