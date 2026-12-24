@@ -67,23 +67,28 @@ print(encabezados[0].get_text())
 
 # --------------------------------------------------
 # Buscar la etiqueta que elija el usuario
-# etiqueta: nombre de la etiqueta a buscar. Es lo único que
-# hay que modificar: 'h1', 'h2', 'h3', 'p', 'a' o 'span'
+# opciones: lista con las etiquetas que se pueden buscar
+# input: pregunta en la terminal y guarda la respuesta
+# strip y lower: quitan espacios y pasan a minúsculas, así
+# H1 y h1 funcionan igual
+# while: repite la pregunta si la respuesta no es válida
 # elementos: lista con todas las etiquetas encontradas
-# if: revisa si la lista está vacía
 # for: recorre la lista elementos y en cada vuelta imprime
 # el texto de un elemento
 # Resultado esperado: la cantidad de etiquetas encontradas
-# y el texto de cada una, o un aviso si no hay ninguna
+# y el texto de cada una
 # --------------------------------------------------
-etiqueta = 'h2'
+opciones = ['h1', 'h2', 'h3', 'p', 'a', 'span']
 
-print('Etiqueta buscada:', etiqueta)
+print('Etiquetas disponibles:', ', '.join(opciones))
+etiqueta = input('¿Qué etiqueta quieres ver? ').strip().lower()
+
+while etiqueta not in opciones:
+    print('Esa etiqueta no está en la lista')
+    etiqueta = input('¿Qué etiqueta quieres ver? ').strip().lower()
+
 elementos = sopa.select(etiqueta)
+print('Etiquetas', etiqueta, 'encontradas:', len(elementos))
 
-if len(elementos) == 0:
-    print('No se encontraron etiquetas', etiqueta)
-else:
-    print('Etiquetas encontradas:', len(elementos))
-    for elemento in elementos:
-        print(elemento.get_text())
+for elemento in elementos:
+    print(elemento.get_text())
