@@ -37,38 +37,42 @@ for titulo in sopa.select('#videos h3'):
     print(titulo.get_text())
 
 # --------------------------------------------------
-# Mostrar las secciones disponibles
-# opcion: número que escribe el usuario
+# Menú para elegir la sección
+# opcion: número que escribe el usuario. Empieza vacía para
+# que el ciclo pueda iniciar
 # seccion: ID de la sección en la página, según la opción
-# if / elif / else: asigna el ID que corresponde, o lo deja
-# vacío si la opción no existe
-# Resultado esperado: el menú con las 2 opciones
-# --------------------------------------------------
-print()
-print('Secciones disponibles:')
-print('1. Mis Presentaciones')
-print('2. Mis Entrevistas')
-opcion = input('Escribe el número de la sección que quieres ver: ')
-
-if opcion == '1':
-    seccion = 'videos'
-elif opcion == '2':
-    seccion = 'interviews'
-else:
-    seccion = ''
-
-# --------------------------------------------------
-# Extraer los títulos de la sección elegida
 # titulos: lista con las etiquetas h3 de esa sección
-# if: revisa si la opción no era válida
+# while: repite el menú mientras la opción no sea 3
+# if / elif / else: revisa qué opción eligió el usuario
 # for: recorre la lista titulos e imprime cada texto
 # Resultado esperado: con 1, 3 títulos; con 2, 5 títulos;
-# con otra opción, un aviso
+# con 3, termina el programa; con otra opción, un aviso
 # --------------------------------------------------
-if seccion == '':
-    print('Esa opción no existe. Escribe 1 o 2')
-else:
-    titulos = sopa.select('#' + seccion + ' h3')
-    print('Títulos encontrados:', len(titulos))
-    for titulo in titulos:
-        print(titulo.get_text())
+opcion = ''
+
+while opcion != '3':
+    print()
+    print('Secciones disponibles:')
+    print('1. Mis Presentaciones')
+    print('2. Mis Entrevistas')
+    print('3. Salir')
+    opcion = input('Escribe el número de la opción que quieres: ')
+
+    # Asignar el ID de la sección, o dejarlo vacío
+    if opcion == '1':
+        seccion = 'videos'
+    elif opcion == '2':
+        seccion = 'interviews'
+    else:
+        seccion = ''
+
+    # Mostrar los títulos, la despedida o el aviso
+    if seccion != '':
+        titulos = sopa.select('#' + seccion + ' h3')
+        print('Títulos encontrados:', len(titulos))
+        for titulo in titulos:
+            print(titulo.get_text())
+    elif opcion == '3':
+        print('Hasta luego')
+    else:
+        print('Esa opción no existe. Escribe 1, 2 o 3')
