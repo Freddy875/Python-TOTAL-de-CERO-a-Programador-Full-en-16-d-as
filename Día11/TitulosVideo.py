@@ -37,20 +37,38 @@ for titulo in sopa.select('#videos h3'):
     print(titulo.get_text())
 
 # --------------------------------------------------
-# Extraer los títulos de la sección que elija el usuario
-# seccion: ID de la sección que escribe el usuario
-# titulos: lista con las etiquetas h3 de esa sección
-# if: revisa si la lista está vacía
-# for: recorre la lista titulos e imprime cada texto
-# Resultado esperado: con videos, 3 títulos; con
-# interviews, 5 títulos; con otro ID, un aviso
+# Mostrar las secciones disponibles
+# opcion: número que escribe el usuario
+# seccion: ID de la sección en la página, según la opción
+# if / elif / else: asigna el ID que corresponde, o lo deja
+# vacío si la opción no existe
+# Resultado esperado: el menú con las 2 opciones
 # --------------------------------------------------
-seccion = input('¿De qué sección quieres los videos? (videos, interviews): ')
-titulos = sopa.select('#' + seccion + ' h3')
+print()
+print('Secciones disponibles:')
+print('1. Mis Presentaciones')
+print('2. Mis Entrevistas')
+opcion = input('Escribe el número de la sección que quieres ver: ')
 
-if len(titulos) == 0:
-    print('No se encontraron títulos en la sección', seccion)
+if opcion == '1':
+    seccion = 'videos'
+elif opcion == '2':
+    seccion = 'interviews'
 else:
+    seccion = ''
+
+# --------------------------------------------------
+# Extraer los títulos de la sección elegida
+# titulos: lista con las etiquetas h3 de esa sección
+# if: revisa si la opción no era válida
+# for: recorre la lista titulos e imprime cada texto
+# Resultado esperado: con 1, 3 títulos; con 2, 5 títulos;
+# con otra opción, un aviso
+# --------------------------------------------------
+if seccion == '':
+    print('Esa opción no existe. Escribe 1 o 2')
+else:
+    titulos = sopa.select('#' + seccion + ' h3')
     print('Títulos encontrados:', len(titulos))
     for titulo in titulos:
         print(titulo.get_text())
