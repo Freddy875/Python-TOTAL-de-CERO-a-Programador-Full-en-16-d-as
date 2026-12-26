@@ -2,4 +2,5 @@ git_reset_test/
 *.pdf
 *.txt
 *.zip
+*.jpg
 .venv/
