@@ -3,4 +3,5 @@ git_reset_test/
 *.txt
 *.zip
 *.jpg
+*.png
 .venv/
