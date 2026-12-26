@@ -46,6 +46,29 @@ titulos_4_o_5_estrellas = []
 urls_portadas = []
 
 # --------------------------------------------------
+# Ver el HTML de un libro con prettify()
+# prettify(): método de BeautifulSoup que devuelve el
+# HTML como texto ordenado, con una etiqueta por renglón
+# y sangría. Solo sirve para leerlo mejor; para buscar
+# datos se siguen usando find() y find_all().
+# respuesta_ejemplo: respuesta de la página 1.
+# sopa_ejemplo: HTML de esa página.
+# libro_ejemplo: primer libro. Se usa find() para no
+# imprimir toda la página.
+# Resultado esperado: el HTML de un libro. Ahí se ven
+# los datos que busca el programa:
+# <p class="star-rating Three">  las estrellas
+# <a ... title="A Light in the Attic">  el título
+# <img ... src="../media/...jpg"/>  la portada
+# --------------------------------------------------
+respuesta_ejemplo = requests.get(f"{url_sitio}catalogue/page-1.html")
+sopa_ejemplo = BeautifulSoup(respuesta_ejemplo.content, "lxml")
+libro_ejemplo = sopa_ejemplo.find("article", class_="product_pod")
+
+print("====== HTML DE UN LIBRO ======")
+print(libro_ejemplo.prettify())
+
+# --------------------------------------------------
 # Recorrer las páginas y filtrar los libros
 # Primer ciclo for: recorre las páginas. range(1, 51)
 # va del 1 al 50, porque el 51 no se incluye.
