@@ -15,6 +15,7 @@
 # streamlit run app_proyecto_final.py
 # --------------------------------------------------
 import streamlit as st
+import pandas as pd
 
 # --------------------------------------------------
 # Mostrar la presentación de la aplicación
@@ -112,6 +113,13 @@ if enviado:
 # Resultado esperado: por ejemplo, los datos Tacos,
 # 85, la fecha elegida, Comida y Gasto
 # --------------------------------------------------
-st.write("Transacciones acumuladas")
-for transaccion in st.session_state.transacciones:
-    st.write(transaccion)
+
+st.subheader("Transacciones registradas:")
+
+if st.session_state.trasacciones:
+    df = pd.DataFrame(st.session_state.transacciones)
+    st.dataframe(df)
+else: 
+    st.info("No hay transacciones registradas")
+
+# st.table(df)
