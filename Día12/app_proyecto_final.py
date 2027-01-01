@@ -118,6 +118,65 @@ def mostrar_transacciones():
 
 
 # --------------------------------------------------
+# Función: calcular y mostrar el resumen
+# Si la lista transacciones está vacía, st.info()
+# muestra un aviso y return termina la función.
+# ingresos y gastos: listas con los montos de cada tipo.
+# sum() suma los montos y len() cuenta cuántos hay.
+# gasto_promedio: vale 0 si no hay gastos, para no
+# dividir entre cero.
+# st.columns(4) crea cuatro columnas en una sola fila y
+# st.metric() muestra un nombre con su valor; :.2f
+# muestra dos decimales.
+# delta: cambio que se ve debajo del valor, con flecha
+# hacia arriba o, si empieza con -, hacia abajo; None no
+# muestra nada. [-1] toma el último elemento de la lista,
+# es decir, la operación más reciente.
+# delta_color="inverse" invierte los colores: en Gastos,
+# subir se ve en rojo.
+# Resultado esperado: con ingresos de 100 y 45 y un gasto
+# de 30, se ve: Ingresos $145.00 (sube $45.00), Gastos
+# $30.00 (sube $30.00), Balance $115.00 (baja $30.00) y
+# Gasto promedio $30.00
+# --------------------------------------------------
+def mostrar_resumen():
+    if not st.session_state.transacciones:
+        st.info("Aún no hay transacciones. Registra la primera para ver tu resumen")
+        return
+
+    ingresos = [t["monto"] for t in st.session_state.transacciones if t["tipo"] == "Ingreso"]
+    gastos = [t["monto"] for t in st.session_state.transacciones if t["tipo"] == "Gasto"]
+
+    total_ingresos = sum(ingresos)
+    total_gastos = sum(gastos)
+    balance = total_ingresos - total_gastos
+    gasto_promedio = total_gastos / len(gastos) if gastos else 0
+
+    cambio_ingresos = f"${ingresos[-1]:.2f}" if ingresos else None
+    cambio_gastos = f"${gastos[-1]:.2f}" if gastos else None
+
+    ultima = st.session_state.transacciones[-1]
+    if ultima["tipo"] == "Ingreso":
+        cambio_balance = f"${ultima['monto']:.2f}"
+    else:
+        cambio_balance = f"-${ultima['monto']:.2f}"
+
+    col_ingresos, col_gastos, col_balance, col_promedio = st.columns(4)
+
+    with col_ingresos:
+        st.metric("Ingresos", f"${total_ingresos:.2f}", delta=cambio_ingresos)
+
+    with col_gastos:
+        st.metric("Gastos", f"${total_gastos:.2f}", delta=cambio_gastos, delta_color="inverse")
+
+    with col_balance:
+        st.metric("Balance", f"${balance:.2f}", delta=cambio_balance)
+
+    with col_promedio:
+        st.metric("Gasto promedio", f"${gasto_promedio:.2f}")
+
+
+# --------------------------------------------------
 # Mostrar la presentación de la aplicación
 # st.title() muestra el título, st.write() un texto
 # normal y st.caption() un texto pequeño; se ve:
@@ -132,8 +191,8 @@ st.caption("Versión 1.0")
 
 # --------------------------------------------------
 # Preparar la memoria
-# Se llama primero, porque las otras dos funciones usan
-# la lista transacciones
+# Se llama primero, porque las otras funciones usan la
+# lista transacciones
 # --------------------------------------------------
 inicializar_estado()
 
@@ -160,12 +219,13 @@ pestaña_resumen, pestaña_movimientos, pestaña_análisis = st.tabs(["Resumen",
 # --------------------------------------------------
 # Llenar cada pestaña
 # with indica en qué pestaña se coloca el contenido.
-# Resumen y Análisis: st.info() muestra un aviso en
-# azul; se ve: Próximamente
+# Resumen: muestra las cuatro métricas
 # Movimientos: muestra las operaciones acumuladas
+# Análisis: st.info() muestra un aviso en azul; se ve:
+# Próximamente
 # --------------------------------------------------
 with pestaña_resumen:
-    st.info("Próximamente")
+    mostrar_resumen()
 
 with pestaña_movimientos:
     mostrar_transacciones()
