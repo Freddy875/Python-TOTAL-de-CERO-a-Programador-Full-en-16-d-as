@@ -177,6 +177,56 @@ def mostrar_resumen():
 
 
 # --------------------------------------------------
+# Función: analizar los gastos con dos gráficos
+# gastos_por_categoria y gastos_por_fecha: diccionarios
+# vacíos al inicio; cada clave es una categoría o una
+# fecha, y su valor es el total gastado.
+# for recorre las operaciones una por una e if deja pasar
+# solo las de tipo Gasto; los ingresos se ignoran.
+# get(clave, 0) busca el total acumulado de esa clave; si
+# aún no existe, devuelve 0. A ese total se le suma el
+# monto y el resultado se guarda en la misma clave.
+# Si no hubo gastos, el diccionario queda vacío: st.info()
+# muestra un aviso y return termina la función.
+# pd.DataFrame() forma una tabla de dos columnas: keys()
+# da las claves, values() los totales y list() convierte
+# cada grupo en una lista.
+# st.bar_chart() dibuja barras y st.line_chart() una
+# línea; x es la columna del eje horizontal e y la del
+# eje vertical. La línea necesita gastos en al menos dos
+# fechas distintas para poder verse.
+# Resultado esperado: con gastos de 85 en Comida y 30 en
+# Transporte el día 1, y 15 en Comida el día 2, se ve:
+# barras Comida 100 y Transporte 30; línea de 115 (día 1)
+# a 15 (día 2)
+# --------------------------------------------------
+def mostrar_analisis():
+    gastos_por_categoria = {}
+    gastos_por_fecha = {}
+
+    for t in st.session_state.transacciones:
+        if t["tipo"] == "Gasto":
+            categoria = t["categoria"]
+            fecha = t["fecha"]
+            gastos_por_categoria[categoria] = gastos_por_categoria.get(categoria, 0) + t["monto"]
+            gastos_por_fecha[fecha] = gastos_por_fecha.get(fecha, 0) + t["monto"]
+
+    if not gastos_por_categoria:
+        st.info("Aún no hay gastos. Registra el primero para ver tu análisis")
+        return
+
+    st.subheader("Gastos por categoría")
+    df_categorias = pd.DataFrame({"Categoría": list(gastos_por_categoria.keys()),
+                                  "Total": list(gastos_por_categoria.values())})
+    st.bar_chart(df_categorias, x="Categoría", y="Total")
+
+    st.subheader("Gastos por fecha")
+    df_fechas = pd.DataFrame({"Fecha": list(gastos_por_fecha.keys()),
+                              "Total": list(gastos_por_fecha.values())})
+    st.line_chart(df_fechas, x="Fecha", y="Total")
+
+
+# --------------------------------------------------
 # Mostrar la presentación de la aplicación
 # st.title() muestra el título, st.write() un texto
 # normal y st.caption() un texto pequeño; se ve:
@@ -221,8 +271,8 @@ pestaña_resumen, pestaña_movimientos, pestaña_análisis = st.tabs(["Resumen",
 # with indica en qué pestaña se coloca el contenido.
 # Resumen: muestra las cuatro métricas
 # Movimientos: muestra las operaciones acumuladas
-# Análisis: st.info() muestra un aviso en azul; se ve:
-# Próximamente
+# Análisis: muestra los gráficos de gastos por categoría
+# y por fecha
 # --------------------------------------------------
 with pestaña_resumen:
     mostrar_resumen()
@@ -231,4 +281,4 @@ with pestaña_movimientos:
     mostrar_transacciones()
 
 with pestaña_análisis:
-    st.info("Próximamente")
+    mostrar_analisis()
